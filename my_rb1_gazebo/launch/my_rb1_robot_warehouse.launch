@@ -1,16 +1,30 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0"?>
 <launch>
-  <include file="$(find gazebo_ros)/launch/empty_world.launch">
-    <arg name="world_name" value="$(find rb1_base_gazebo)/worlds/warehouse.world"/>
-    <arg name="paused" value="false"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="gui" value="true"/>
-    <arg name="headless" value="false"/>
-    <arg name="debug" value="false"/>
-  </include>
-  <param name="robot_description" textfile="$(find my_rb1_description)/urdf/my_rb1_robot.urdf" />
-  <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen"
-    args="-urdf -model my_rb1_robot -param robot_description -x 0.0 -y 0.0 -z 0.0"/>
-  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
-  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
+    <!-- roslaunch arguments --> 
+    <arg name="debug" default="false"/>
+    <arg name="world_name" default="$(find rb1_base_gazebo)/worlds/ros2_online_workshop.world"/>
+
+    <!-- Launch the empty Gazebo world -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name" value="$(arg world_name)"/>
+        <arg name="debug" value="$(arg debug)" />
+        <arg name="paused" value="false"/>
+        <arg name="use_sim_time" value="true"/>
+        <arg name="headless" value="false"/>
+        <arg name="verbose" value="true"/>
+    </include>
+
+    <!-- Load RB1 URDF -->
+    <param name="robot_description" command="$(find xacro)/xacro '$(find my_rb1_description)/urdf/my_rb1_robot.urdf'" />
+
+    <!-- Spawn the RB1 robot in the warehouse -->
+   <node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" output="screen"
+      args="-param robot_description -urdf -model my_rb1_robot -x 0 -y -1.4 -z 0.15"/>
+
+
+    <!-- Start state publishers -->
+    <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
 </launch>
